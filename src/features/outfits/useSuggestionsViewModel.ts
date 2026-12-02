@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getItems } from '@/features/wardrobe/repository';
 import { LocationError, locationErrorMessage } from '@/services/location';
+import { buzz, watchShakes } from '@/services/motion';
 import { addOutfit, getLocalWeather } from './repository';
 import { Suggestion, suggestOutfits } from './recommendationEngine';
 import { findMissingPieces } from './missingPieces';
+import { rotate } from './shake';
 import { weatherFromTemperature, weatherSummary } from './weather';
 
 export function useSuggestionsViewModel() {
@@ -20,6 +22,21 @@ export function useSuggestionsViewModel() {
   const [locating, setLocating] = useState(false);
   const [weatherNote, setWeatherNote] = useState<string | null>(null);
   const [weatherError, setWeatherError] = useState<string | null>(null);
+
+  
+  // Shake to shuffle (Shaza CW2: motion sensor + vibration).
+  // The ref lets the sensor callback see the latest list without re-subscribing.
+  const countRef = useRef(0);
+  countRef.current = suggestions.length;
+
+  useEffect(() => {
+    const stop = watchShakes(() => {
+      if (countRef.current < 2) return; // nothing to shuffle
+      buzz('tap');
+      setSuggestions((list) => rotate(list));
+    });
+    return stop; // stop listening when the screen closes
+  }, []);
 
   async function findOutfits() {
     setLoading(true);
@@ -71,6 +88,7 @@ export function useSuggestionsViewModel() {
         occasion,
       });
       setSavedIds((ids) => [...ids, suggestion.id]);
+            buzz('success');
     } catch {
       setError('Could not save the outfit. Try again.');
     }

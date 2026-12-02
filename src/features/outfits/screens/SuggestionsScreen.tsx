@@ -33,6 +33,7 @@ export default function SuggestionsScreen({ onShopPiece }: Props) {
         <AppButton title={vm.loading ? 'Finding…' : 'Find outfits'} onPress={vm.findOutfits} disabled={vm.loading} />
       </View>
       {vm.error ? <Text style={styles.error}>{vm.error}</Text> : null}
+            {vm.suggestions.length > 1 ? <Text style={styles.hint}>📳 Shake your phone for the next outfit</Text> : null}
     </View>
   );
 
@@ -93,6 +94,7 @@ const styles = StyleSheet.create({
   findRow: { marginTop: 8 },
   note: { color: colors.sage, marginBottom: 6 },
   error: { color: colors.error, marginTop: 4, marginBottom: 6 },
+    hint: { textAlign: 'center', color: colors.muted, marginTop: 10, marginBottom: 4 },
   spinner: { marginTop: 32 },
   empty: { textAlign: 'center', marginTop: 32, color: '#777' },
   missingBox: { marginTop: 16, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.border },
