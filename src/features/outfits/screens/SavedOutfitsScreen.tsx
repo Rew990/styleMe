@@ -1,10 +1,11 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import AppButton from '@/components/AppButton';
 import { colors, fontSizes } from '@/components/theme';
 import OutfitCard from '../components/OutfitCard';
 import { useSavedOutfitsViewModel } from '../useSavedOutfitsViewModel';
+import ChipPicker from '@/features/wardrobe/components/ChipPicker';
 
 type Props = { onSuggest: () => void; onBuild: () => void; onOpenOutfit: (id: string) => void };
 
@@ -12,6 +13,8 @@ type Props = { onSuggest: () => void; onBuild: () => void; onOpenOutfit: (id: st
 export default function SavedOutfitsScreen({ onSuggest, onBuild, onOpenOutfit }: Props) {
   const vm = useSavedOutfitsViewModel();
   const { reload } = vm;
+  const [show, setShow] = useState('All');
+  const shown = show === 'Favorites' ? vm.outfits.filter((o) => o.isFavorite) : vm.outfits;
 
   // Reload each time this screen comes back into view, e.g. after building an outfit.
   useFocusEffect(
@@ -29,17 +32,22 @@ export default function SavedOutfitsScreen({ onSuggest, onBuild, onOpenOutfit }:
 
   return (
     <View style={styles.container}>
-      {/* YOUR PART 2: the All / Favorites picker and the "3 outfits" count */}
+      <ChipPicker options={['All', 'Favorites']} value={show} onChange={setShow} />
+<Text style={styles.count}>
+  {shown.length} {shown.length === 1 ? 'outfit' : 'outfits'}
+</Text>
       {vm.error ? <Text style={styles.error}>{vm.error}</Text> : null}
       <FlatList
-        data={vm.outfits}
+        data={shown}
         keyExtractor={(o) => o.id}
         refreshing={vm.loading}
         onRefresh={reload}
         renderItem={({ item }) => (
           <Pressable onPress={() => onOpenOutfit(item.id)}>
             <OutfitCard title={item.name} items={item.items}>
-              {/* YOUR PART 1: the ★ / ☆ favorite button */}
+              <Pressable style={styles.star} onPress={() => vm.favorite(item.id)}>
+  <Text style={styles.starText}>{item.isFavorite ? '★' : '☆'}</Text>
+</Pressable>
               <AppButton title="Delete" onPress={() => confirmDelete(item.id)} />
             </OutfitCard>
           </Pressable>
