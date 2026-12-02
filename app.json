@@ -25,7 +25,12 @@
     "plugins": [
       "expo-status-bar",
       "expo-font",
-      ["expo-calendar", { "calendarPermission": "StyleMe adds your planned outfits to your calendar." }]
+      ["expo-calendar", { "calendarPermission": "StyleMe adds your planned outfits to your calendar." }],
+      ["expo-image-picker", {
+        "cameraPermission": "StyleMe uses the camera to take photos of your clothes.",
+        "photosPermission": "StyleMe uses your photos so you can add pictures of your clothes.",
+        "microphonePermission": false
+      }]
     ]
   }
 }
