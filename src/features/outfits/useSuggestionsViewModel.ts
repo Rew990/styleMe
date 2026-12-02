@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { getItems } from '@/features/wardrobe/repository';
-import { addOutfit } from './repository';
+import { LocationError, locationErrorMessage } from '@/services/location';
+import { addOutfit, getLocalWeather } from './repository';
 import { Suggestion, suggestOutfits } from './recommendationEngine';
+import { weatherFromTemperature, weatherSummary } from './weather';
 
 export function useSuggestionsViewModel() {
   const [occasion, setOccasion] = useState('Casual');
@@ -11,6 +13,11 @@ export function useSuggestionsViewModel() {
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Local weather (Shaza CW2: location + Open-Meteo).
+  const [locating, setLocating] = useState(false);
+  const [weatherNote, setWeatherNote] = useState<string | null>(null);
+  const [weatherError, setWeatherError] = useState<string | null>(null);
 
   async function findOutfits() {
     setLoading(true);
@@ -24,6 +31,32 @@ export function useSuggestionsViewModel() {
     } finally {
       setLoading(false);
     }
+  }
+
+  // Reads the phone's location, gets the temperature there and picks Hot / Mild / Cold.
+  async function detectWeather() {
+    setLocating(true);
+    setWeatherError(null);
+    try {
+      const local = await getLocalWeather();
+      setWeather(weatherFromTemperature(local.temperature));
+      setWeatherNote(weatherSummary(local.temperature, local.weatherCode));
+    } catch (e) {
+      setWeatherNote(null);
+      setWeatherError(
+        e instanceof LocationError
+          ? locationErrorMessage(e.kind)
+          : 'Could not get the weather. Check your internet connection, or pick the weather yourself.'
+      );
+    } finally {
+      setLocating(false);
+    }
+  }
+
+  // Picking a chip by hand replaces the automatic weather.
+  function chooseWeather(value: string) {
+    setWeather(value);
+    setWeatherNote(null);
   }
 
   async function save(suggestion: Suggestion) {
@@ -40,8 +73,9 @@ export function useSuggestionsViewModel() {
   }
 
   return {
-    occasion, setOccasion, weather, setWeather,
+    occasion, setOccasion, weather, setWeather: chooseWeather,
     suggestions, searched, savedIds, loading, error,
+    locating, weatherNote, weatherError, detectWeather,
     findOutfits, save,
   };
 }

@@ -18,7 +18,18 @@ export default function SuggestionsScreen() {
       <ChipPicker options={OCCASIONS} value={vm.occasion} onChange={vm.setOccasion} />
       <Text style={styles.label}>Weather</Text>
       <ChipPicker options={WEATHERS} value={vm.weather} onChange={vm.setWeather} />
-      <AppButton title={vm.loading ? 'Finding…' : 'Find outfits'} onPress={vm.findOutfits} disabled={vm.loading} />
+      <View style={styles.weatherRow}>
+        <AppButton
+          title={vm.locating ? 'Checking the weather…' : '📍 Use the weather where I am'}
+          onPress={vm.detectWeather}
+          disabled={vm.locating}
+        />
+      </View>
+      {vm.weatherNote ? <Text style={styles.note}>{vm.weatherNote}</Text> : null}
+      {vm.weatherError ? <Text style={styles.error}>{vm.weatherError}</Text> : null}
+      <View style={styles.findRow}>
+        <AppButton title={vm.loading ? 'Finding…' : 'Find outfits'} onPress={vm.findOutfits} disabled={vm.loading} />
+      </View>
       {vm.error ? <Text style={styles.error}>{vm.error}</Text> : null}
     </View>
   );
@@ -33,10 +44,10 @@ export default function SuggestionsScreen() {
       renderItem={({ item, index }) => (
         <OutfitCard title={`Option ${index + 1}`} items={item.items}>
           <AppButton
-  title={vm.savedIds.includes(item.id) ? 'Saved ✓' : 'Save outfit'}
-  onPress={() => vm.save(item)}
-  disabled={vm.savedIds.includes(item.id)}
-/>
+            title={vm.savedIds.includes(item.id) ? 'Saved ✓' : 'Save outfit'}
+            onPress={() => vm.save(item)}
+            disabled={vm.savedIds.includes(item.id)}
+          />
         </OutfitCard>
       )}
       ListEmptyComponent={
@@ -58,7 +69,10 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16 },
   label: { fontSize: fontSizes.body, fontWeight: '600', color: colors.text, marginTop: 8, marginBottom: 6 },
-  error: { color: colors.error, marginTop: 8 },
+  weatherRow: { marginBottom: 6 },
+  findRow: { marginTop: 8 },
+  note: { color: colors.sage, marginBottom: 6 },
+  error: { color: colors.error, marginTop: 4, marginBottom: 6 },
   spinner: { marginTop: 32 },
   empty: { textAlign: 'center', marginTop: 32, color: '#777' },
 });

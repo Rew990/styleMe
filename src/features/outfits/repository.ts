@@ -1,5 +1,7 @@
 import { readJson, writeJson } from '@/services/fileStorage';
 import type { Outfit } from '@/models/Outfit';
+import { getCurrentCoords, type Coords } from '@/services/location';
+import { getCurrentWeather } from '@/services/weather';
 
 // The fields the builder fills in. The rest are set here.
 export type NewOutfit = Pick<Outfit, 'name' | 'itemIds' | 'occasion'>;
@@ -42,4 +44,15 @@ export async function toggleFavorite(id: string): Promise<void> {
 export async function deleteOutfit(id: string): Promise<void> {
   const outfits = await readJson<Outfit[]>('outfits');
   await writeJson('outfits', outfits.filter((o) => o.id !== id));
+}
+
+
+// ---- Shaza CW2: local weather ----
+// The view model calls this, never the services directly.
+export type LocalWeather = { coords: Coords; temperature: number; weatherCode: number };
+
+export async function getLocalWeather(): Promise<LocalWeather> {
+  const coords = await getCurrentCoords();
+  const { temperature, weatherCode } = await getCurrentWeather(coords);
+  return { coords, temperature, weatherCode };
 }
