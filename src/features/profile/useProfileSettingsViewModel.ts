@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { requestCalendarAccess } from '@/services/calendar';
+import { confirmWithBiometrics, getBiometricLabel } from '@/services/biometrics';
+import { disableBiometricLogin, enableBiometricLogin, getBiometricUserId, getCurrentUser } from '@/features/auth/repository';
 import { getSettings, saveSettings } from './repository';
 import { SettingsErrors, validateSettings } from './validation';
 
@@ -7,6 +9,9 @@ export function useProfileSettingsViewModel() {
   const [chosenStyles, setChosenStyles] = useState<string[]>([]);
   const [repeatWindowText, setRepeatWindowText] = useState('7');
   const [calendarOn, setCalendarOn] = useState(false);
+  const [biometricLabel, setBiometricLabel] = useState<string | null>(null); // null = phone has none
+  const [biometricOn, setBiometricOn] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const [errors, setErrors] = useState<SettingsErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
@@ -22,6 +27,15 @@ export function useProfileSettingsViewModel() {
       })
       .catch(() => setFormError('Could not load your settings'))
       .finally(() => setLoading(false));
+
+    // Face ID: which sensor the phone has, and whether it's on for the logged-in account.
+    Promise.all([getCurrentUser(), getBiometricLabel(), getBiometricUserId()])
+      .then(([user, label, enabledId]) => {
+        setUserId(user?.id ?? null);
+        setBiometricLabel(label);
+        setBiometricOn(!!user && enabledId === user.id);
+      })
+      .catch(() => setBiometricLabel(null)); // no sensor info: just hide the switch
   }, []);
 
   function toggleStyle(style: string) {
@@ -43,6 +57,30 @@ export function useProfileSettingsViewModel() {
       if (!granted) setFormError('Calendar access was denied. Allow it in the phone Settings app.');
     } catch {
       setFormError('Could not ask for calendar access');
+    }
+  }
+
+  // Turning Face ID on checks the face or finger first, so we know it works.
+  async function toggleBiometric(on: boolean) {
+    setSavedMessage(null);
+    setFormError(null);
+    if (!userId || !biometricLabel) return;
+    try {
+      if (!on) {
+        await disableBiometricLogin();
+        setBiometricOn(false);
+        return;
+      }
+      const result = await confirmWithBiometrics(`Turn on ${biometricLabel} for StyleMe`);
+      if (!result.ok) {
+        if (result.message) setFormError(result.message);
+        return;
+      }
+      await enableBiometricLogin(userId);
+      setBiometricOn(true);
+      setSavedMessage(`${biometricLabel} login is on`);
+    } catch {
+      setFormError(`Could not change ${biometricLabel} login. Try again.`);
     }
   }
 
@@ -76,6 +114,6 @@ export function useProfileSettingsViewModel() {
 
   return {
     chosenStyles, toggleStyle, repeatWindowText, changeRepeatWindow,
-    calendarOn, toggleCalendar, errors, formError, savedMessage, loading, saving, save,
+    calendarOn, toggleCalendar, biometricLabel, biometricOn, toggleBiometric, errors, formError, savedMessage, loading, saving, save,
   };
 }
