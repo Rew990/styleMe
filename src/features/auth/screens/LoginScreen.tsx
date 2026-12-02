@@ -1,4 +1,6 @@
-import { View, Text, Pressable, StyleSheet, Image, ImageBackground, KeyboardAvoidingView, Platform } from 'react-native';
+import { useEffect } from 'react';
+import { Text, Pressable, StyleSheet, Image, ImageBackground, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, gradients } from '@/components/theme';
 import { useLoginViewModel } from '@/features/auth/useLoginViewModel';
 import { User } from '@/models/User';
@@ -12,6 +14,23 @@ type Props = { onLoggedIn: (user: User) => void; onGoToSignUp: () => void };
 export default function LoginScreen({ onLoggedIn, onGoToSignUp }: Props) {
   const [fontsLoaded] = useFonts({ PlayfairDisplay_700Bold });
   const vm = useLoginViewModel(onLoggedIn);
+  const { offer, acceptOffer, declineOffer } = vm;
+
+  // After the first password login on this phone: offer Face ID / fingerprint for next time.
+  useEffect(() => {
+    if (!offer) return;
+    Alert.alert(
+      `Use ${offer.label} next time?`,
+      `Unlock StyleMe with ${offer.label} instead of typing your password. You can turn it off in Profile.`,
+      [
+        { text: 'Not now', style: 'cancel', onPress: declineOffer },
+        { text: 'Turn on', onPress: acceptOffer },
+      ],
+      { cancelable: false }
+    );
+    // Only when a new offer appears, so the popup never shows twice.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offer]);
 
   return (
       <ImageBackground source={require('../../../../assets/login-bg.jpg')} style={styles.background}>
@@ -51,6 +70,23 @@ export default function LoginScreen({ onLoggedIn, onGoToSignUp }: Props) {
       </Pressable>
       
       
+      {!!vm.unlockLabel && (
+        <Pressable
+          onPress={vm.unlock}
+          disabled={vm.loading}
+          accessibilityRole="button"
+          accessibilityLabel={`Unlock with ${vm.unlockLabel}`}
+          style={({ pressed }) => [styles.unlock, pressed && { opacity: 0.7 }]}
+        >
+          <Ionicons
+            name={vm.unlockLabel === 'Face ID' || vm.unlockLabel === 'Face unlock' ? 'scan-outline' : 'finger-print-outline'}
+            size={22}
+            color="#FFFFFF"
+          />
+          <Text style={styles.unlockText}>Unlock with {vm.unlockLabel}</Text>
+        </Pressable>
+      )}
+
       <Pressable onPress={onGoToSignUp} style={styles.link}>
         <Text style={styles.linkText}>No account? Sign up</Text>
       </Pressable>
@@ -75,6 +111,6 @@ background: { flex: 1 },
   buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   button: { height: 54, alignItems: 'center', justifyContent: 'center' },
   blur: { padding: 24, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden',},
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
-  blur: { padding: 24, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden',},
+  unlock: { marginTop: 12, height: 50, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  unlockText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
 });

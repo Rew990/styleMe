@@ -6,7 +6,7 @@ import { colors } from '@/components/theme';
 import { MAX_STYLES, STYLE_OPTIONS } from '../options';
 import { useProfileSettingsViewModel } from '../useProfileSettingsViewModel';
  
-// Style preferences, the repeat window and the calendar switch.
+// Style preferences, the repeat window, the calendar switch, Google Calendar and Face ID.
 export default function ProfileSettingsScreen() {
   const vm = useProfileSettingsViewModel();
   const windowRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -72,6 +72,44 @@ export default function ProfileSettingsScreen() {
           accessibilityLabel="Add plans to my calendar"
         />
       </View>
+ 
+      <Text className="text-body font-semibold text-text mb-1">Google Calendar</Text>
+      {vm.googleEmail ? (
+        <View className="flex-row items-center justify-between mb-6">
+          <Text className="flex-1 mr-3 text-[13px] text-muted">
+            Plans are added to the Google Calendar of {vm.googleEmail}.
+          </Text>
+          <Pressable onPress={vm.disconnectGoogleAccount} accessibilityRole="button" className="py-1.5 px-3 rounded-2xl border border-primary active:opacity-70">
+            <Text className="text-primary text-sm">Disconnect</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <View className="mb-6">
+          <Text className="text-[13px] text-muted mb-2">
+            Sign in with Google to add plans to your Google Calendar. Without it, plans go to the phone's calendar.
+          </Text>
+          <AppButton
+            title={vm.connecting ? 'Connecting...' : 'Connect Google account'}
+            onPress={vm.connectGoogleAccount}
+            disabled={vm.connecting}
+          />
+        </View>
+      )}
+ 
+      {vm.biometricLabel ? (
+        <View className="flex-row items-center justify-between mb-6">
+          <View className="flex-1 mr-3">
+            <Text className="text-body text-text">Unlock with {vm.biometricLabel}</Text>
+            <Text className="text-[13px] text-muted">Log in without typing your password on this phone.</Text>
+          </View>
+          <Switch
+            value={vm.biometricOn}
+            onValueChange={vm.toggleBiometric}
+            trackColor={{ true: colors.primary, false: colors.border }}
+            accessibilityLabel={`Unlock with ${vm.biometricLabel}`}
+          />
+        </View>
+      ) : null}
  
       {vm.formError ? <Text className="text-error mb-3">{vm.formError}</Text> : null}
       {vm.savedMessage ? <Text className="text-sage mb-3">✓ {vm.savedMessage}</Text> : null}
