@@ -6,10 +6,12 @@ import { useAddItemViewModel } from '../useAddItemViewModel';
 import ChipPicker from '../components/ChipPicker';
 import { CATEGORIES, SEASONS, OCCASIONS, COLORS } from '../options';
 import ColorGrid from '../components/ColorGrid';
+import PhotoPicker from '../components/PhotoPicker';
 
-type Props = {onSaved: (item: ClothingItem) => void};
-export default function AddItemScreen({onSaved}: Props) {
-  const vm = useAddItemViewModel(onSaved);
+// Add Item, and Edit Item when itemId is given.
+type Props = { onSaved: (item: ClothingItem) => void; itemId?: string };
+export default function AddItemScreen({ onSaved, itemId }: Props) {
+  const vm = useAddItemViewModel(onSaved, itemId);
 
   return (
   <ScrollView contentContainerClassName="grow p-6 bg-background">
@@ -17,7 +19,14 @@ export default function AddItemScreen({onSaved}: Props) {
     style={{width: 150, height: 199}}
     resizeMode="contain"
      />
-    <Text className="text-title font-bold text-text mb-6">Add Item</Text>
+    <Text className="text-title font-bold text-text mb-6">{vm.isEditing ? 'Edit Item' : 'Add Item'}</Text>
+    <PhotoPicker
+      uri={vm.photoUri}
+      onTakePhoto={vm.takePhoto}
+      onChoosePhoto={vm.choosePhoto}
+      onRemove={vm.removePhoto}
+      error={vm.photoError}
+    />
     <TextField label="Name" value={vm.name} onChangeText={vm.setName} error={vm.errors.name} />
     <Text className="text-body text-text mb-2">Color</Text>
     <ColorGrid 
@@ -39,7 +48,7 @@ export default function AddItemScreen({onSaved}: Props) {
       <ChipPicker options={OCCASIONS} value={vm.occasion} onChange={vm.setOccasion} />
       
       {!! vm.formError && <Text className="text-danger mb-3">{vm.formError}</Text>}
-      <AppButton title={vm.saving ? 'Saving…' : 'Save Item'} onPress={vm.save} disabled={vm.saving} />
+      <AppButton title={vm.saving ? 'Saving…' : vm.isEditing ? 'Save changes' : 'Save Item'} onPress={vm.save} disabled={vm.saving} />
     </ScrollView>
   );
 }
