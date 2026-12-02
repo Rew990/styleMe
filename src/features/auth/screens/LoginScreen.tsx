@@ -61,7 +61,7 @@ export default function LoginScreen({ onLoggedIn, onGoToSignUp }: Props) {
 }
 
 const styles = StyleSheet.create({
-background: { flex: 1 },
+  background: { flex: 1 },
   center: { flex: 1, justifyContent: 'center', padding: 24 },
   card: {padding: 24,borderRadius: 24,borderWidth: 1,borderColor: 'rgba(255,255,255,0.7)',backgroundColor: 'rgba(255,255,255,0.08)',overflow: 'hidden',},
   title: { fontSize: 28, fontFamily: 'PlayfairDisplay_700Bold', color: '#FFFFFF', textAlign: 'center' },
@@ -74,7 +74,5 @@ background: { flex: 1 },
   buttonWrap: { marginTop: 8, borderRadius: 14, overflow: 'hidden' },
   buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   button: { height: 54, alignItems: 'center', justifyContent: 'center' },
-  blur: { padding: 24, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden',},
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   blur: { padding: 24, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden',},
 });
