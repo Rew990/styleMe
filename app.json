@@ -1,7 +1,6 @@
 {
   "expo": {
     "name": "styleMe",
-    
     "slug": "styleMe",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -30,6 +29,9 @@
         "cameraPermission": "StyleMe uses the camera to take photos of your clothes.",
         "photosPermission": "StyleMe uses your photos so you can add pictures of your clothes.",
         "microphonePermission": false
+      }],
+      ["expo-location", {
+        "locationWhenInUsePermission": "StyleMe uses your location to check the weather for outfit suggestions and to find clothing stores near you."
       }]
     ]
   }
