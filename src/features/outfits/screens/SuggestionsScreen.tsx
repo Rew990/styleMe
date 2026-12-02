@@ -16,7 +16,8 @@ export default function SuggestionsScreen() {
     <View>
       <Text style={styles.label}>Occasion</Text>
       <ChipPicker options={OCCASIONS} value={vm.occasion} onChange={vm.setOccasion} />
-      {/* YOUR PART 1: the Weather label and picker */}
+      <Text style={styles.label}>Weather</Text>
+      <ChipPicker options={WEATHERS} value={vm.weather} onChange={vm.setWeather} />
       <AppButton title={vm.loading ? 'Finding…' : 'Find outfits'} onPress={vm.findOutfits} disabled={vm.loading} />
       {vm.error ? <Text style={styles.error}>{vm.error}</Text> : null}
     </View>
@@ -31,7 +32,11 @@ export default function SuggestionsScreen() {
       ListHeaderComponent={header}
       renderItem={({ item, index }) => (
         <OutfitCard title={`Option ${index + 1}`} items={item.items}>
-          {/* YOUR PART 2: the Save button */}
+          <AppButton
+  title={vm.savedIds.includes(item.id) ? 'Saved ✓' : 'Save outfit'}
+  onPress={() => vm.save(item)}
+  disabled={vm.savedIds.includes(item.id)}
+/>
         </OutfitCard>
       )}
       ListEmptyComponent={
