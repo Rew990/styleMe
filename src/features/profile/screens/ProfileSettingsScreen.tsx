@@ -6,7 +6,7 @@ import { colors } from '@/components/theme';
 import { MAX_STYLES, STYLE_OPTIONS } from '../options';
 import { useProfileSettingsViewModel } from '../useProfileSettingsViewModel';
  
-// Style preferences, the repeat window and the calendar switch.
+// Style preferences, the repeat window, the calendar switch and the Face ID switch.
 export default function ProfileSettingsScreen() {
   const vm = useProfileSettingsViewModel();
   const windowRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -73,6 +73,21 @@ export default function ProfileSettingsScreen() {
         />
       </View>
  
+      {vm.biometricLabel ? (
+        <View className="flex-row items-center justify-between mb-6">
+          <View className="flex-1 mr-3">
+            <Text className="text-body text-text">Unlock with {vm.biometricLabel}</Text>
+            <Text className="text-[13px] text-muted">Log in without typing your password on this phone.</Text>
+          </View>
+          <Switch
+            value={vm.biometricOn}
+            onValueChange={vm.toggleBiometric}
+            trackColor={{ true: colors.primary, false: colors.border }}
+            accessibilityLabel={`Unlock with ${vm.biometricLabel}`}
+          />
+        </View>
+      ) : null}
+
       {vm.formError ? <Text className="text-error mb-3">{vm.formError}</Text> : null}
       {vm.savedMessage ? <Text className="text-sage mb-3">✓ {vm.savedMessage}</Text> : null}
  
