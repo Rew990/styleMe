@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ClothingItem } from '../../models/ClothingItem';
 import { deleteItem, getItem, markWorn } from './repository';
 
@@ -7,14 +7,17 @@ export function useItemDetailsViewModel(id: string, onDeleted: () => void) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    getItem(id)
-      .then((found) => {
-        setItem(found);
-        if (!found) setError('This item no longer exists');
-      })
-      .catch(() => setError('Could not load this item'))
-      .finally(() => setLoading(false));
+  // Called by the screen each time it comes into view, so it shows changes made in Edit.
+  const reload = useCallback(async () => {
+    try {
+      const found = await getItem(id);
+      setItem(found);
+      setError(found ? null : 'This item no longer exists');
+    } catch {
+      setError('Could not load this item');
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
 
   async function wearToday() {
@@ -34,5 +37,5 @@ export function useItemDetailsViewModel(id: string, onDeleted: () => void) {
     }
   }
 
-  return { item, loading, error, wearToday, remove };
+  return { item, loading, error, reload, wearToday, remove };
 }

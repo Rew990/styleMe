@@ -6,7 +6,7 @@ import HeaderLogo from '@/components/HeaderLogo';
 
 export type WardrobeStackParamList = {
   WardrobeList: undefined;
-  AddItem: undefined;
+  AddItem: { id?: string } | undefined; // an id opens it as Edit Item
   ItemDetails: { id: string };
 };
 
@@ -23,14 +23,20 @@ export default function WardrobeStack() {
           />
         )}
       </Stack.Screen>
-      <Stack.Screen name="AddItem" options={{ title: 'Add item' }}>
-        {({ navigation }) => <AddItemScreen onSaved={() => navigation.goBack()} />}
+      <Stack.Screen
+        name="AddItem"
+        options={({ route }) => ({ title: route.params?.id ? 'Edit item' : 'Add item' })}
+      >
+        {({ navigation, route }) => (
+          <AddItemScreen itemId={route.params?.id} onSaved={() => navigation.goBack()} />
+        )}
       </Stack.Screen>
       <Stack.Screen name="ItemDetails" options={{ title: 'Item details' }}>
         {({ navigation, route }) => (
           <ItemDetailsScreen
             id={route.params.id}
             onDeleted={() => navigation.goBack()}
+            onEdit={() => navigation.navigate('AddItem', { id: route.params.id })}
           />
         )}
       </Stack.Screen>
