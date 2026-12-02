@@ -3,6 +3,7 @@ import { getItems } from '@/features/wardrobe/repository';
 import { LocationError, locationErrorMessage } from '@/services/location';
 import { addOutfit, getLocalWeather } from './repository';
 import { Suggestion, suggestOutfits } from './recommendationEngine';
+import { findMissingPieces } from './missingPieces';
 import { weatherFromTemperature, weatherSummary } from './weather';
 
 export function useSuggestionsViewModel() {
@@ -11,6 +12,7 @@ export function useSuggestionsViewModel() {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [searched, setSearched] = useState(false); // false until the first search
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [missing, setMissing] = useState<string[]>([]); // categories with no matching item
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +25,9 @@ export function useSuggestionsViewModel() {
     setLoading(true);
     setError(null);
     try {
-      setSuggestions(suggestOutfits(await getItems(), occasion, weather));
+      const items = await getItems();
+      setSuggestions(suggestOutfits(items, occasion, weather));
+      setMissing(findMissingPieces(items, occasion, weather));
       setSavedIds([]);
       setSearched(true);
     } catch {
@@ -74,7 +78,7 @@ export function useSuggestionsViewModel() {
 
   return {
     occasion, setOccasion, weather, setWeather: chooseWeather,
-    suggestions, searched, savedIds, loading, error,
+    suggestions, searched, savedIds, missing, loading, error,
     locating, weatherNote, weatherError, detectWeather,
     findOutfits, save,
   };

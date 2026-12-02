@@ -2,6 +2,7 @@ import { readJson, writeJson } from '@/services/fileStorage';
 import type { Outfit } from '@/models/Outfit';
 import { getCurrentCoords, type Coords } from '@/services/location';
 import { getCurrentWeather } from '@/services/weather';
+import { searchStores, type Store } from '@/services/places';
 
 // The fields the builder fills in. The rest are set here.
 export type NewOutfit = Pick<Outfit, 'name' | 'itemIds' | 'occasion'>;
@@ -55,4 +56,9 @@ export async function getLocalWeather(): Promise<LocalWeather> {
   const coords = await getCurrentCoords();
   const { temperature, weatherCode } = await getCurrentWeather(coords);
   return { coords, temperature, weatherCode };
+}
+
+export async function findNearbyStores(query: string): Promise<{ coords: Coords; stores: Store[] }> {
+  const coords = await getCurrentCoords();
+  return { coords, stores: await searchStores(query, coords) };
 }

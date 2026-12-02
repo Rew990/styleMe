@@ -7,8 +7,10 @@ import OutfitCard from '../components/OutfitCard';
 import { WEATHERS } from '../options';
 import { useSuggestionsViewModel } from '../useSuggestionsViewModel';
 
+type Props = { onShopPiece: (category: string, occasion: string) => void };
+
 // Screen 1: pick an occasion and the weather, get matching outfits.
-export default function SuggestionsScreen() {
+export default function SuggestionsScreen({ onShopPiece }: Props) {
   const vm = useSuggestionsViewModel();
 
   // The controls scroll together with the results.
@@ -34,6 +36,21 @@ export default function SuggestionsScreen() {
     </View>
   );
 
+  // Shown when no outfit matches because a whole category is missing.
+  const missingBox =
+    vm.missing.length > 0 ? (
+      <View style={styles.missingBox}>
+        <Text style={styles.missingTitle}>
+          You have no {vm.missing.join(', ').toLowerCase()} for {vm.occasion.toLowerCase()} · {vm.weather.toLowerCase()} weather.
+        </Text>
+        {vm.missing.map((category) => (
+          <View key={category} style={styles.shopButton}>
+            <AppButton title={`🛍 Shop ${category.toLowerCase()} nearby`} onPress={() => onShopPiece(category, vm.occasion)} />
+          </View>
+        ))}
+      </View>
+    ) : null;
+
   return (
     <FlatList
       style={styles.container}
@@ -54,11 +71,14 @@ export default function SuggestionsScreen() {
         vm.loading ? (
           <ActivityIndicator style={styles.spinner} />
         ) : (
-          <Text style={styles.empty}>
-            {vm.searched
-              ? 'No outfits match. Try another occasion or weather, or add more clothes.'
-              : 'Pick an occasion and the weather, then tap Find outfits.'}
-          </Text>
+          <View>
+            <Text style={styles.empty}>
+              {vm.searched
+                ? 'No outfits match. Try another occasion or weather, or add more clothes.'
+                : 'Pick an occasion and the weather, then tap Find outfits.'}
+            </Text>
+            {vm.searched ? missingBox : null}
+          </View>
         )
       }
     />
@@ -75,4 +95,7 @@ const styles = StyleSheet.create({
   error: { color: colors.error, marginTop: 4, marginBottom: 6 },
   spinner: { marginTop: 32 },
   empty: { textAlign: 'center', marginTop: 32, color: '#777' },
+  missingBox: { marginTop: 16, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.border },
+  missingTitle: { color: colors.text, marginBottom: 8 },
+  shopButton: { marginTop: 6 },
 });
