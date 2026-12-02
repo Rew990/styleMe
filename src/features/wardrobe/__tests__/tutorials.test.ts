@@ -1,17 +1,32 @@
 import { describe, expect, it } from '@jest/globals';
-import { buildTutorialQuery, isFresh, ONE_DAY_MS, pruneCache } from '../tutorials';
+import { buildTutorialQuery, describeItem, isFresh, ONE_DAY_MS, pruneCache } from '../tutorials';
 
-const item = { name: 'My jeans', category: 'Bottom', color: 'Navy', occasion: 'Casual' };
+const item = { name: 'Watch', category: 'Accessory', color: 'Silver' };
 const now = new Date('2026-12-01T12:00:00.000Z');
 const hoursAgo = (h: number) => new Date(now.getTime() - h * 60 * 60 * 1000).toISOString();
 
 describe('buildTutorialQuery', () => {
-  it('builds a styling search from the color, category and occasion', () => {
-    expect(buildTutorialQuery(item, 'style')).toBe('how to style navy bottom casual outfit');
+  it('builds a styling search from the color, item name and category', () => {
+    expect(buildTutorialQuery(item, 'style')).toBe('how to style silver watch accessory');
   });
 
-  it('builds a makeup search from the color and occasion', () => {
-    expect(buildTutorialQuery(item, 'makeup')).toBe('makeup look for navy casual outfit');
+  it('builds a makeup search for the same item', () => {
+    expect(buildTutorialQuery(item, 'makeup')).toBe('makeup look to match silver watch accessory');
+  });
+});
+
+describe('describeItem', () => {
+  it('puts the color, the item name and the category together', () => {
+    expect(describeItem({ name: 'Leather bag', category: 'Accessory', color: 'Brown' })).toBe('brown leather bag accessory');
+  });
+
+  it('does not repeat the color or category when the name already has them', () => {
+    expect(describeItem({ name: 'Black blazer', category: 'Outerwear', color: 'Black' })).toBe('black blazer jacket');
+    expect(describeItem({ name: 'Pink scarf', category: 'Scarves', color: 'Pink' })).toBe('pink scarf');
+  });
+
+  it('tidies capitals and extra spaces in the name', () => {
+    expect(describeItem({ name: '  Gold   Hoop Earrings ', category: 'Accessory', color: 'Yellow' })).toBe('yellow gold hoop earrings accessory');
   });
 });
 
