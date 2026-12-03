@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { getItems } from '@/features/wardrobe/repository';
 import { LocationError, locationErrorMessage } from '@/services/location';
 import { buzz, watchShakes } from '@/services/motion';
+import { shareText } from '@/services/share';
+import { outfitShareText } from './shareText';
 import { addOutfit, getLocalWeather } from './repository';
 import { Suggestion, suggestOutfits } from './recommendationEngine';
 import { findMissingPieces } from './missingPieces';
@@ -93,11 +95,15 @@ export function useSuggestionsViewModel() {
       setError('Could not save the outfit. Try again.');
     }
   }
+  async function share(suggestion: Suggestion) {
+    const ok = await shareText(outfitShareText(`${occasion} · ${weather} day`, suggestion.items, weatherNote ?? undefined));
+    if (!ok) setError('Could not open the share menu.');
+  }
 
   return {
     occasion, setOccasion, weather, setWeather: chooseWeather,
     suggestions, searched, savedIds, missing, loading, error,
     locating, weatherNote, weatherError, detectWeather,
-    findOutfits, save,
+    findOutfits, save, share,
   };
 }

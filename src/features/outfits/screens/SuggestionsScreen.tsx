@@ -4,6 +4,7 @@ import { colors, fontSizes } from '@/components/theme';
 import ChipPicker from '@/features/wardrobe/components/ChipPicker';
 import { OCCASIONS } from '@/features/wardrobe/options';
 import OutfitCard from '../components/OutfitCard';
+import ShareButton from '../components/ShareButton';
 import { WEATHERS } from '../options';
 import { useSuggestionsViewModel } from '../useSuggestionsViewModel';
 
@@ -61,6 +62,7 @@ export default function SuggestionsScreen({ onShopPiece }: Props) {
       ListHeaderComponent={header}
       renderItem={({ item, index }) => (
         <OutfitCard title={`Option ${index + 1}`} items={item.items}>
+                    <ShareButton onPress={() => vm.share(item)} />
           <AppButton
             title={vm.savedIds.includes(item.id) ? 'Saved ✓' : 'Save outfit'}
             onPress={() => vm.save(item)}

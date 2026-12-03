@@ -6,6 +6,7 @@ import { colors, fontSizes } from '@/components/theme';
 import OutfitCard from '../components/OutfitCard';
 import { useSavedOutfitsViewModel } from '../useSavedOutfitsViewModel';
 import ChipPicker from '@/features/wardrobe/components/ChipPicker';
+import ShareButton from '../components/ShareButton';
 
 type Props = { onSuggest: () => void; onBuild: () => void; onOpenOutfit: (id: string) => void };
 
@@ -45,6 +46,7 @@ export default function SavedOutfitsScreen({ onSuggest, onBuild, onOpenOutfit }:
         renderItem={({ item }) => (
           <Pressable onPress={() => onOpenOutfit(item.id)}>
             <OutfitCard title={item.name} items={item.items}>
+        <ShareButton onPress={() => vm.share(item)} />
               <Pressable style={styles.star} onPress={() => vm.favorite(item.id)}>
   <Text style={styles.starText}>{item.isFavorite ? '★' : '☆'}</Text>
 </Pressable>
