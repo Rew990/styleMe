@@ -1,4 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
+import ShareButton from '../components/ShareButton';
 
 type Props = { options: string[]; value: string; onChange: (value: string) => void };
 
@@ -7,7 +8,8 @@ export default function ChipPicker({ options, value, onChange }: Props) {
     <View className="flex-row flex-wrap  mb-2">
       {options.map((option) => {
         const selected = option === value;
-        return (
+        return               <ShareButton onPress={() => vm.share(item)} />
+        (
           <Pressable
             key={option}
             onPress={() => onChange(option)}
