@@ -6,6 +6,7 @@ import { colors, gradients } from '@/components/theme';
 import QuickAction from '../components/QuickAction';
 import StatPill from '../components/StatPill';
 import TodayOutfitCard from '../components/TodayOutfitCard';
+import WeatherPickCard from '../components/WeatherPickCard';
 import { formatShort } from '../dates';
 import { useHomeViewModel } from '../useHomeViewModel';
 
@@ -70,7 +71,9 @@ export default function HomeScreen({ userName, onAddItem, onNewOutfit, onOpenPla
         wornToday={vm.wornToday}
         onOpenPlanner={onOpenPlanner}
       />
-
+      {/* 3b. Outfit for today's weather (Shaza CW2) */}
+      <WeatherPickCard onSeeMore={onNewOutfit} />
+      
       {/* 4. Quick actions */}
       <Text className="text-body font-semibold text-text mb-2">Quick actions</Text>
       <View className="flex-row -mx-1 mb-5">

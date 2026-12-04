@@ -12,6 +12,14 @@ export class LocationError extends Error {
     super(kind);
   }
 }
+// True if the user already allowed location. Never shows the permission popup.
+export async function hasLocationPermission(): Promise<boolean> {
+  try {
+    return (await Location.getForegroundPermissionsAsync()).status === 'granted';
+  } catch {
+    return false;
+  }
+}
 
 // Asks for "while using the app" permission, then reads the position.
 // A position from the last 10 minutes is reused, because a fresh GPS fix can take a while.
