@@ -14,11 +14,9 @@ export default function OutfitBuilderScreen({ outfitId, onSaved }: Props) {
   const vm = useBuilderViewModel(outfitId, onSaved);
   const nameRef = useRef<ComponentRef<typeof TextInput>>(null); // hooks always before any return
 
-  async function handleSave() {
-    async function handleSave() {
-  const errors = await vm.save();
-  if (errors.name) nameRef.current?.focus();
-}
+   async function handleSave() {
+    const errors = await vm.save();
+    if (errors.name) nameRef.current?.focus();
   }
 
   if (vm.loading) return <ActivityIndicator style={styles.spinner} />;

@@ -89,7 +89,7 @@ export default function AppNavigator() {
       {session.user ? (
         <MainTabs onLogOut={session.signOut} userName={session.user?.name} />
       ) : (
-        <Stack.Navigator>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="Login" options={{ title: 'Login' }}>
             {({ navigation }) => (
               <LoginScreen onLoggedIn={session.setUser} onGoToSignUp={() => navigation.navigate('SignUp')} />
