@@ -2,7 +2,9 @@ import { useCallback, useState } from 'react';
 import type { ClothingItem } from '@/models/ClothingItem';
 import type { Outfit } from '@/models/Outfit';
 import { getItems } from '@/features/wardrobe/repository';
+import { shareText } from '@/services/share';
 import { deleteOutfit, getOutfits, toggleFavorite } from './repository';
+import { outfitShareText } from './shareText';
 
 export type OutfitWithItems = Outfit & { items: ClothingItem[] };
 
@@ -48,5 +50,11 @@ export function useSavedOutfitsViewModel() {
     }
   }
 
-  return { outfits, loading, error, reload, favorite, remove };
+  // Opens the phone's share sheet (WhatsApp, Instagram, Messages...) with the outfit as text.
+  async function share(outfit: OutfitWithItems) {
+    const ok = await shareText(outfitShareText(outfit.name, outfit.items));
+    if (!ok) setError('Could not open the share menu');
+  }
+
+  return { outfits, loading, error, reload, favorite, remove, share };
 }

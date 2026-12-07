@@ -17,6 +17,14 @@ export default function SignUpScreen({onSignedUp, onGoToLogin}: Props) {
           <Image source={require('../../../../assets/logo.png')} style={styles.logo} />
           <Text style={styles.title}>Create an account</Text>
    <Text style={styles.subtitle}>Sign up to plan Today's Outfit</Text>
+         <GlassField
+        placeholder="Name"
+        icon='person-outline'
+        value={vm.name}
+        onChangeText={vm.setName}
+        error={vm.errors.name}
+        autoCapitalize="words"
+      />
       <GlassField
         placeholder="Email"
         icon='mail-outline'
@@ -35,6 +43,7 @@ export default function SignUpScreen({onSignedUp, onGoToLogin}: Props) {
       />
       <GlassField
         placeholder="Confirm password"
+        isPassword
         value={vm.confirm}
         onChangeText={vm.setConfirm}
         error={vm.errors.confirm}

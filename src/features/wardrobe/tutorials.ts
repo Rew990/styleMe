@@ -10,12 +10,35 @@ export const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 // What is stored in tutorials.json: one entry per search text.
 export type TutorialCache = Record<string, { fetchedAt: string; videos: Video[] }>;
 
-// The search text for an item, e.g. "how to style black top casual outfit".
-export function buildTutorialQuery(item: Pick<ClothingItem, 'name' | 'category' | 'color' | 'occasion'>, kind: TutorialKind): string {
+// Plain words YouTube understands for each category in options.ts.
+const CATEGORY_WORDS: Record<string, string> = {
+  Top: 'top',
+  Bottom: 'bottoms',
+  Outerwear: 'jacket',
+  Dress: 'dress',
+  Shoes: 'shoes',
+  Accessory: 'accessory',
+  Scarves: 'scarf',
+};
+
+// The item in search words: color + name + category, e.g. "silver watch accessory".
+// The name says the most (an Accessory could be a bag, a watch or a belt), and the
+// color and category are left out only when the name already says them.
+export function describeItem(item: Pick<ClothingItem, 'name' | 'category' | 'color'>): string {
+  const name = item.name.trim().toLowerCase().replace(/\s+/g, ' ');
   const color = item.color.toLowerCase();
-  const occasion = item.occasion.toLowerCase();
-  if (kind === 'makeup') return `makeup look for ${color} ${occasion} outfit`;
-  return `how to style ${color} ${item.category.toLowerCase()} ${occasion} outfit`;
+  const category = CATEGORY_WORDS[item.category] ?? '';
+  const words = [];
+  if (!name.includes(color)) words.push(color);
+  words.push(name);
+  if (category && !name.includes(category)) words.push(category);
+  return words.join(' ');
+}
+
+// The search text for an item, e.g. "how to style silver watch accessory".
+export function buildTutorialQuery(item: Pick<ClothingItem, 'name' | 'category' | 'color'>, kind: TutorialKind): string {
+  if (kind === 'makeup') return `makeup look to match ${describeItem(item)}`;
+  return `how to style ${describeItem(item)}`;
 }
 
 // True while a cached search is less than a day old.
