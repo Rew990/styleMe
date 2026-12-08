@@ -1,9 +1,8 @@
-// calendarSource says which calendar calendarEventId belongs to, so Delete removes it from the right one.
+// calendarEventId: the phone calendar event made for this plan, or null.
 export type PlannedOutfit = {
   id: string;
   outfitId: string;
   date: string;
   calendarEventId: string | null;
-  calendarSource?: 'google' | 'phone';
   note: string;
 };

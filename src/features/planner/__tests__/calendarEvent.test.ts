@@ -1,48 +1,39 @@
 import { describe, expect, it } from '@jest/globals';
-import { buildAllDayEvent, nextDay, syncErrorMessage } from '../calendarEvent';
-import { CalendarError, calendarErrorKind } from '../../../services/googleCalendar';
+import { buildPhoneEvent, syncErrorMessage } from '../calendarEvent';
 
-describe('buildAllDayEvent (Google Calendar event body)', () => {
-  it('makes an all-day event that ends the next day, as Google expects', () => {
-    expect(buildAllDayEvent('2026-12-05', 'Office look', 'Team meeting')).toEqual({
-      summary: 'Wear: Office look',
-      description: 'Team meeting\n\nPlanned in StyleMe',
-      start: { date: '2026-12-05' },
-      end: { date: '2026-12-06' },
-      reminders: { useDefault: true },
-    });
+describe('buildPhoneEvent (Expo Calendar event)', () => {
+  it('makes an all-day event on the plan day that ends at the next midnight', () => {
+    const event = buildPhoneEvent('2026-12-05', 'Office look', 'Team meeting');
+    expect(event.title).toBe('Wear: Office look');
+    expect(event.notes).toBe('Team meeting\n\nPlanned in StyleMe');
+    expect(event.allDay).toBe(true);
+    expect(event.startDate).toEqual(new Date(2026, 11, 5));
+    expect(event.endDate).toEqual(new Date(2026, 11, 6));
   });
 
   it('leaves out an empty note', () => {
-    expect(buildAllDayEvent('2026-12-05', 'Office look', '   ').description).toBe('Planned in StyleMe');
+    expect(buildPhoneEvent('2026-12-05', 'Office look', '   ').notes).toBe('Planned in StyleMe');
   });
 
   it('rolls over months and years', () => {
-    expect(nextDay('2026-11-30')).toBe('2026-12-01');
-    expect(nextDay('2026-12-31')).toBe('2027-01-01');
-    expect(nextDay('2028-02-28')).toBe('2028-02-29');
+    expect(buildPhoneEvent('2026-01-31', 'A', '').endDate).toEqual(new Date(2026, 1, 1));
+    expect(buildPhoneEvent('2026-12-31', 'A', '').endDate).toEqual(new Date(2027, 0, 1));
+  });
+
+  it('handles 29 February in a leap year', () => {
+    expect(buildPhoneEvent('2028-02-29', 'A', '').endDate).toEqual(new Date(2028, 2, 1));
   });
 });
 
-describe('calendarErrorKind (Google Calendar API errors)', () => {
-  it('maps an expired token (401) to auth, so the app refreshes it once', () => {
-    expect(calendarErrorKind(401, {})).toBe('auth');
+describe('syncErrorMessage', () => {
+  it('shows the message from the calendar service', () => {
+    expect(syncErrorMessage(new Error('Calendar access was denied. Allow it in the phone Settings app.'))).toBe(
+      'Calendar access was denied. Allow it in the phone Settings app.'
+    );
   });
 
-  it('tells a disabled API apart from a missing permission', () => {
-    expect(calendarErrorKind(403, { error: { errors: [{ reason: 'accessNotConfigured' }] } })).toBe('notEnabled');
-    expect(calendarErrorKind(403, { error: { errors: [{ reason: 'insufficientPermissions' }] } })).toBe('noAccess');
-  });
-
-  it('maps rate limits to quota, and a deleted event to notFound', () => {
-    expect(calendarErrorKind(403, { error: { errors: [{ reason: 'rateLimitExceeded' }] } })).toBe('quota');
-    expect(calendarErrorKind(429, {})).toBe('quota');
-    expect(calendarErrorKind(410, {})).toBe('notFound');
-  });
-
-  it('turns each kind into a message for the user', () => {
-    expect(syncErrorMessage(new CalendarError('network'))).toBe('No internet connection. Try again when you are online.');
-    expect(syncErrorMessage({ kind: 'expoGo' })).toMatch(/development build/);
-    expect(syncErrorMessage(new Error('Calendar access was denied.'))).toBe('Calendar access was denied.');
+  it('falls back to a general message', () => {
+    expect(syncErrorMessage('oops')).toBe('Could not add the plan to your calendar. Try again.');
+    expect(syncErrorMessage(new Error(''))).toBe('Could not add the plan to your calendar. Try again.');
   });
 });
