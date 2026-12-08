@@ -1,7 +1,6 @@
-// googleEmail: the Google account plans are synced to. null or missing = the phone's own calendar.
+// googleConnected: the "Add plans to my calendar" switch (the phone calendar, via Expo Calendar).
 export type UserSettings = {
   stylePreferences: string[];
   repeatWindowDays: number;
   googleConnected: boolean;
-  googleEmail?: string | null;
 };

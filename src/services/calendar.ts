@@ -1,12 +1,16 @@
-import * as Calendar from 'expo-calendar';
+import * as Calendar from 'expo-calendar/legacy';
 import { Platform } from 'react-native';
- 
+import type { PhoneEvent } from '@/features/planner/calendarEvent';
+
+// Expo Calendar: the phone's own calendar app. Works in Expo Go, no sign-in or API key.
+// SDK 58 keeps these functions in 'expo-calendar/legacy'; plain 'expo-calendar' is the new class API.
+
 // Ask once for calendar access. Returns true if the user allowed it.
 export async function requestCalendarAccess(): Promise<boolean> {
   const { status } = await Calendar.requestCalendarPermissionsAsync();
   return status === 'granted';
 }
- 
+
 // The calendar new events go into: the phone's default one.
 async function getCalendarId(): Promise<string> {
   if (Platform.OS === 'ios') {
@@ -16,26 +20,25 @@ async function getCalendarId(): Promise<string> {
   const writable =
     calendars.find((c) => c.allowsModifications && c.isPrimary) ??
     calendars.find((c) => c.allowsModifications);
-  if (!writable) throw new Error('No calendar on this phone can be edited');
+  if (!writable) throw new Error('No calendar on this phone can be edited.');
   return writable.id;
 }
- 
-// Add an all-day event on a 'YYYY-MM-DD' date. Returns the event id.
-export async function addOutfitEvent(date: string, title: string, notes: string): Promise<string> {
+
+// Add the event to the phone's calendar. Returns the event id.
+export async function addOutfitEvent(event: PhoneEvent): Promise<string> {
   if (!(await requestCalendarAccess())) {
     throw new Error('Calendar access was denied. Allow it in the phone Settings app.');
   }
-  const [y, m, d] = date.split('-').map(Number);
-  return Calendar.createEventAsync(await getCalendarId(), {
-    title,
-    notes,
-    allDay: true,
-    startDate: new Date(y, m - 1, d),
-    endDate: new Date(y, m - 1, d + 1),
-  });
+  return Calendar.createEventAsync(await getCalendarId(), event);
 }
- 
+
 // Remove an event this app added, e.g. when the plan is deleted.
+// An event the user already deleted in the Calendar app counts as removed.
 export async function removeOutfitEvent(eventId: string): Promise<void> {
-  await Calendar.deleteEventAsync(eventId);
+  try {
+    await Calendar.deleteEventAsync(eventId);
+  } catch (e) {
+    const event = await Calendar.getEventAsync(eventId).catch(() => null);
+    if (event) throw e;
+  }
 }
